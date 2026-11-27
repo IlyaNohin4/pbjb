@@ -6,7 +6,7 @@ RUN dpkg --add-architecture i386
 
 RUN apt-get update && \
     apt-get -y install dh-autoreconf zip wget git build-essential make bc \
-    libc6:i386 libncurses5:i386 libstdc++6:i386 
+    libc6:i386 libncurses5:i386 libstdc++6:i386
 
 ENV ROOTDIR=/pocketbook-jailbreak
 WORKDIR ${ROOTDIR}
@@ -22,35 +22,16 @@ RUN tar -xvf master.tar.gz
 RUN rm master.tar.gz
 
 # toolchain for kernel modules
-# NOTE: the original releases.linaro.org archive host is dead (redirects to a
-# contact page). Only Services.app's kernel modules need this toolchain;
-# Jailbreak.app (root) does not. Try a few known mirrors, validating that we
-# actually got an xz archive (not an HTML error page) before trusting it. If
-# none work, carry on with an empty dir so the image still builds -
-# `make Services.app` will simply fail later (handled as continue-on-error in CI).
-RUN set -e; \
-    FILE=gcc-linaro-4.9-2015.05-x86_64_arm-linux-gnueabihf.tar.xz; \
-    for URL in \
-      "https://releases.linaro.org/archive/15.05/components/toolchain/binaries/arm-linux-gnueabihf/$FILE" \
-      "https://releases-ie.linaro.org/archive/15.05/components/toolchain/binaries/arm-linux-gnueabihf/$FILE" \
-      "https://snapshots.linaro.org/components/toolchain/binaries/4.9-2015.05-1-rc1/arm-linux-gnueabihf/gcc-linaro-4.9-2015.05-1-rc1-x86_64_arm-linux-gnueabihf.tar.xz" \
-    ; do \
-      echo "Trying $URL"; \
-      rm -f "$FILE"; \
-      if wget -q --timeout=15 --tries=1 --connect-timeout=10 "$URL" -O "$FILE" && tar tf "$FILE" >/dev/null 2>&1; then \
-        echo "OK: got valid archive from $URL"; \
-        break; \
-      fi; \
-      rm -f "$FILE"; \
-    done; \
-    if [ -f "$FILE" ]; then \
-      tar -xf "$FILE" && rm -f "$FILE"; \
-    else \
-      echo "WARNING: no working mirror found for kernel-module toolchain; Services.app kernel modules will fail to build, Jailbreak.app is unaffected"; \
-      mkdir -p gcc-linaro-4.9-2015.05-x86_64_arm-linux-gnueabihf/bin; \
-    fi
+# NOTE: the original wget'd Linaro archive (releases.linaro.org, 2015.05) is
+# dead - the host now redirects to a contact page, so any .tar.xz downloaded
+# from it is actually an HTML error page. The kernel Makefile only needs a
+# working `arm-linux-gnueabihf-gcc` on PATH (CROSS_COMPILE=arm-linux-gnueabihf-),
+# so instead of hunting for a working mirror of that exact old binary tarball,
+# just install Ubuntu's own cross-compiler package - same binary name/prefix,
+# served from the regular (reliable) Ubuntu archive mirrors.
+RUN apt-get -y install gcc-arm-linux-gnueabihf
 
-ENV PATH="${ROOTDIR}/pocketbook-sdk5-master/bin:${ROOTDIR}/armv7-eabihf--musl--stable-2018.11-1/bin:${ROOTDIR}/gcc-linaro-4.9-2015.05-x86_64_arm-linux-gnueabihf/bin:${PATH}"
+ENV PATH="${ROOTDIR}/pocketbook-sdk5-master/bin:${ROOTDIR}/armv7-eabihf--musl--stable-2018.11-1/bin:${PATH}"
 
 WORKDIR /pbjb
 
