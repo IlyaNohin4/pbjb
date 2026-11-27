@@ -17,8 +17,17 @@ jobs:
       - name: Build Docker image
         run: docker build -t pbjb .
 
-      - name: Run build inside Docker
-        run: docker run --rm --volume="$PWD":/pbjb pbjb make
+      - name: Build Jailbreak.app (root only, no kernel toolchain needed)
+        run: docker run --rm --volume="$PWD":/pbjb pbjb make Jailbreak.app
+
+      - name: Build Services.app (ssh/ftp/smb, needs kernel module toolchain)
+        id: services
+        continue-on-error: true
+        run: docker run --rm --volume="$PWD":/pbjb pbjb make Services.app
+
+      - name: Report Services.app status
+        if: steps.services.outcome == 'failure'
+        run: echo "::warning::Services.app build failed (likely dead linaro toolchain URL) - Jailbreak.app is still available below"
 
       - name: List build output
         run: ls -la *.app *.zip 2>/dev/null || true
