@@ -1,0 +1,33 @@
+name: Build pbjb
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Docker image
+        run: docker build -t pbjb .
+
+      - name: Run build inside Docker
+        run: docker run --rm --volume="$PWD":/pbjb pbjb make
+
+      - name: List build output
+        run: ls -la *.app *.zip 2>/dev/null || true
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pbjb-build
+          path: |
+            *.app
+            *.zip
+          if-no-files-found: error
