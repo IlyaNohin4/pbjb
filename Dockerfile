@@ -12,12 +12,12 @@ ENV ROOTDIR=/pocketbook-jailbreak
 WORKDIR ${ROOTDIR}
 
 # musl toolchain for static linking
-RUN wget https://toolchains.bootlin.com/downloads/releases/toolchains/armv7-eabihf/tarballs/armv7-eabihf--musl--stable-2018.11-1.tar.bz2
+RUN wget --timeout=20 --tries=2 https://toolchains.bootlin.com/downloads/releases/toolchains/armv7-eabihf/tarballs/armv7-eabihf--musl--stable-2018.11-1.tar.bz2
 RUN tar -xvf armv7-eabihf--musl--stable-2018.11-1.tar.bz2
 RUN rm armv7-eabihf--musl--stable-2018.11-1.tar.bz2
 
 # Pocketbook SDK toolchain
-RUN wget https://github.com/ezdiy/pocketbook-sdk5/archive/master.tar.gz
+RUN wget --timeout=20 --tries=2 https://github.com/ezdiy/pocketbook-sdk5/archive/master.tar.gz
 RUN tar -xvf master.tar.gz
 RUN rm master.tar.gz
 
@@ -37,7 +37,7 @@ RUN set -e; \
     ; do \
       echo "Trying $URL"; \
       rm -f "$FILE"; \
-      if wget -q "$URL" -O "$FILE" && tar tf "$FILE" >/dev/null 2>&1; then \
+      if wget -q --timeout=15 --tries=1 --connect-timeout=10 "$URL" -O "$FILE" && tar tf "$FILE" >/dev/null 2>&1; then \
         echo "OK: got valid archive from $URL"; \
         break; \
       fi; \
