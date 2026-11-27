@@ -6,7 +6,10 @@ strip=$(HOST)-strip
 ver=$(shell git describe --tags)
 
 # These are made by the cross compiler
-svcbins=svc/bin/dropbear svc/bin/smbd svc/bin/ntlmhash svc/bin/proftpd svc/bin/iptables svc/bin/rsync svc/bin/lighttpd svc/bin/sftp-server svc/bin/htop svc/bin/powertop svc/bin/nano svc/bin/lftp
+# powertop dropped: its only upstream source (01.org) is dead (Intel retired
+# the host, now 403s). It's just a power-usage diagnostic tool, not part of
+# ssh/ftp/smb/samba, so skipping it doesn't affect any of those services.
+svcbins=svc/bin/dropbear svc/bin/smbd svc/bin/ntlmhash svc/bin/proftpd svc/bin/iptables svc/bin/rsync svc/bin/lighttpd svc/bin/sftp-server svc/bin/htop svc/bin/nano svc/bin/lftp
 
 mods=svc/etc/mod/3.10.65+
 proftpd=proftpd-1.3.5e
