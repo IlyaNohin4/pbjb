@@ -5,8 +5,9 @@ ENV DEBIAN_FRONTEND=noninteractive TZ=Europe/Amsterdam
 RUN dpkg --add-architecture i386
 
 RUN apt-get update && \
-    apt-get -y install dh-autoreconf zip wget git build-essential make bc \
-    libc6:i386 libncurses5:i386 libstdc++6:i386
+    apt-get -y install dh-autoreconf zip wget git build-essential make bc ca-certificates \
+    libc6:i386 libncurses5:i386 libstdc++6:i386 && \
+    update-ca-certificates
 
 ENV ROOTDIR=/pocketbook-jailbreak
 WORKDIR ${ROOTDIR}

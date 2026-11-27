@@ -174,7 +174,7 @@ $(nano):
 #	tar -xvzf $(openvpn).tar.gz
 
 $(powertop):
-	wget -4 -c https://01.org/sites/default/files/downloads/$(powertop).tar.gz
+	wget -4 -c --no-check-certificate https://01.org/sites/default/files/downloads/$(powertop).tar.gz
 	tar -xvzf $(powertop).tar.gz
 $(lftp):
 	wget -4 -c http://lftp.yar.ru/ftp/$(lftp).tar.gz
